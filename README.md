@@ -16,6 +16,20 @@ This app lets you upload a serialized scikit-learn model (`.pkl`) and a dataset 
 - See past runs in an evaluation history table
 - Delete old evaluation records
 
+## Screenshots
+
+### New Evaluation
+
+![New Evaluation](screenshots/new_eval.png)
+
+### Results
+
+![Results](screenshots/results.png)
+
+### History
+
+![History](screenshots/history.png)
+
 ## Project Structure
 
 ```text

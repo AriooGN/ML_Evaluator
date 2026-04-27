@@ -19,16 +19,24 @@ export interface EvaluationResult extends EvaluationSummary {
   mae: number | null;
 }
 
-const BASE = "/api/backend/evaluations";
+const SERVER_BACKEND_BASE = process.env.INTERNAL_BACKEND_URL ?? "http://127.0.0.1:8000";
+
+function getEvaluationsBase(): string {
+  // Server components should call backend directly; client code should use Next rewrite proxy.
+  if (typeof window === "undefined") {
+    return `${SERVER_BACKEND_BASE}/evaluations`;
+  }
+  return "/api/backend/evaluations";
+}
 
 export async function listEvaluations(): Promise<EvaluationSummary[]> {
-  const res = await fetch(BASE, { cache: "no-store" });
+  const res = await fetch(getEvaluationsBase(), { cache: "no-store" });
   if (!res.ok) throw new Error("Failed to fetch evaluations");
   return res.json();
 }
 
 export async function getEvaluation(id: number): Promise<EvaluationResult> {
-  const res = await fetch(`${BASE}/${id}`, { cache: "no-store" });
+  const res = await fetch(`${getEvaluationsBase()}/${id}`, { cache: "no-store" });
   if (!res.ok) throw new Error("Evaluation not found");
   return res.json();
 }
@@ -45,7 +53,7 @@ export async function createEvaluation(
   form.append("model_file", modelFile);
   form.append("dataset", dataset);
 
-  const res = await fetch(BASE, { method: "POST", body: form });
+  const res = await fetch(getEvaluationsBase(), { method: "POST", body: form });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: "Unknown error" }));
     throw new Error(err.detail ?? "Evaluation failed");
@@ -54,7 +62,7 @@ export async function createEvaluation(
 }
 
 export async function deleteEvaluation(id: number): Promise<void> {
-  const res = await fetch(`${BASE}/${id}`, { method: "DELETE" });
+  const res = await fetch(`${getEvaluationsBase()}/${id}`, { method: "DELETE" });
   if (!res.ok) throw new Error("Delete failed");
 }
 

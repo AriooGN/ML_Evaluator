@@ -25,11 +25,11 @@ async def _read_upload(upload: UploadFile, label: str) -> bytes:
 async def create_evaluation(
     name: str = Form(...),
     task_type: Literal["classification", "regression"] = Form(...),
-    model_file: UploadFile = File(...),
+    uploaded_model: UploadFile = File(..., alias="model_file"),
     dataset: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):
-    model_bytes = await _read_upload(model_file, "Model file")
+    model_bytes = await _read_upload(uploaded_model, "Model file")
     csv_bytes = await _read_upload(dataset, "Dataset")
 
     try:
